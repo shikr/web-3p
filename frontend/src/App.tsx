@@ -1,58 +1,60 @@
-import { useEffect, useState } from 'react'
-import { Spinner } from './components/atoms/Spinner'
-import { Pagination } from './components/molecules/Pagination'
-import { Carousel } from './components/organisms/Carousel'
-import { Footer } from './components/organisms/Footer'
-import { Header } from './components/organisms/Header'
-import { ProductContainer } from './features/products/components/ProductContainer'
-import { getProducts } from './features/products/services/products.service'
-import type { ProductsResponse } from './features/products/types'
+import { useEffect, useState } from "react";
+import { Spinner } from "./components/atoms/Spinner";
+import { Pagination } from "./components/molecules/Pagination";
+import { Carousel } from "./components/organisms/Carousel";
+import { Footer } from "./components/organisms/Footer";
+import { Header } from "./components/organisms/Header";
+import { ProductContainer } from "./features/products/components/ProductContainer";
+import { getProducts } from "./features/products/services/products.service";
+import type { ProductsResponse } from "./features/products/types";
+import { OfferContainer } from "./features/offers/components/OfferContainer.tsx";
 
-const pageSize = 10
+const pageSize = 10;
 
 function App() {
-  const [page, setPage] = useState(1)
-  const [response, setResponse] = useState<ProductsResponse | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [hasError, setHasError] = useState(false)
+  const [page, setPage] = useState(1);
+  const [response, setResponse] = useState<ProductsResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    let ignoreResult = false
+    let ignoreResult = false;
 
     async function loadProducts() {
       try {
-        const data = await getProducts(page, pageSize)
+        const data = await getProducts(page, pageSize);
 
         if (!ignoreResult) {
-          setResponse(data)
+          setResponse(data);
         }
       } catch {
         if (!ignoreResult) {
-          setHasError(true)
+          setHasError(true);
         }
       } finally {
         if (!ignoreResult) {
-          setIsLoading(false)
+          setIsLoading(false);
         }
       }
     }
 
-    void loadProducts()
+    void loadProducts();
     return () => {
-      ignoreResult = true
-    }
-  }, [page])
+      ignoreResult = true;
+    };
+  }, [page]);
 
   function changePage(nextPage: number) {
-    setIsLoading(true)
-    setHasError(false)
-    setPage(nextPage)
+    setIsLoading(true);
+    setHasError(false);
+    setPage(nextPage);
   }
 
-  const totalPages = response ? Math.ceil(response.count / response.limit) : 0
-  const slides = response?.data.flatMap(({ id, name, imageUrl }) => (
-    imageUrl?.trim() ? [{ id, title: name, imageUrl }] : []
-  )) ?? []
+  const totalPages = response ? Math.ceil(response.count / response.limit) : 0;
+  const slides =
+    response?.data.flatMap(({ id, name, imageUrl }) =>
+      imageUrl?.trim() ? [{ id, title: name, imageUrl }] : [],
+    ) ?? [];
 
   return (
     <div className="flex min-h-screen flex-col bg-stone-50 text-slate-900">
@@ -62,18 +64,24 @@ function App() {
 
         {isLoading && <Spinner label="Cargando productos…" />}
         {!isLoading && hasError && (
-          <p role="alert" className="text-red-700">No se pudieron cargar los productos.</p>
+          <p role="alert" className="text-red-700">
+            No se pudieron cargar los productos.
+          </p>
         )}
-        {!isLoading && !hasError && response && (
-          response.data.length > 0
-            ? (
-              <>
-                <Carousel slides={slides} onSelect={(id) => document.getElementById(`product-${id}`)?.focus()} />
-                <ProductContainer products={response.data} />
-              </>
-            )
-            : <p role="status">No hay productos para mostrar.</p>
-        )}
+        {!isLoading &&
+          !hasError &&
+          response &&
+          (response.data.length > 0 ? (
+            <>
+              <Carousel
+                slides={slides}
+                onSelect={(id) => document.getElementById(`product-${id}`)?.focus()}
+              />
+              <ProductContainer products={response.data} />
+            </>
+          ) : (
+            <p role="status">No hay productos para mostrar.</p>
+          ))}
 
         <Pagination
           page={page}
@@ -81,10 +89,12 @@ function App() {
           isLoading={isLoading}
           onPageChange={changePage}
         />
+
+        <OfferContainer />
       </main>
       <Footer />
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

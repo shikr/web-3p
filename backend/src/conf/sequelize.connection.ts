@@ -6,6 +6,8 @@ dotenv.config();
 
 const { DB_USER, DB_PORT, DB_HOST, DB_PASSWORD, DB_NAME, DB_SERVER_PUBLIC_KEY_PATH, ENVIRONMENT } = process.env;
 
+console.log(DB_PORT)
+
 export class SequelizeConnection {
   private readonly sequelize: Sequelize;
 
@@ -26,7 +28,7 @@ export class SequelizeConnection {
   public async connect(): Promise<void> {
     await this.sequelize.authenticate();
     await this.sequelize.sync();
-  
+
   }
 
   public async disconnect(): Promise<void> {
